@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KeepHub — Projetos & Tratativas</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#000000;--bg2:#0a0a0a;--bg3:#161616;--bg4:#1f1f1f;
+  --red:#ef4444;--red2:#dc2626;--green:#22c55e;--yellow:#eab308;--blue:#3b82f6;--purple:#8b5cf6;--orange:#f97316;--cyan:#06b6d4;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:#1e293b;--border2:#334155;
+  --card:#0d0d0d;--card-hover:#141414;
+  --radius:12px;--radius2:8px;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.noise{position:fixed;inset:0;pointer-events:none;opacity:.03;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* HEADER */
+header{padding:20px 30px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(0,0,0,.92);backdrop-filter:blur(20px);z-index:100}
+.logo{font-weight:700;font-size:1.5rem;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;border-radius:10px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:#fff}
+.logo .keep{color:#ffffff;font-weight:700}
+.logo .hub{color:var(--orange);font-weight:700}
+.search-box{flex:1;min-width:200px;max-width:420px;position:relative}
+.search-box input{width:100%;padding:10px 16px 10px 40px;background:var(--bg2);border:1px solid var(--border);border-radius:99px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:.2s}
+.search-box input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3)}
+.header-actions{display:flex;gap:8px;margin-left:auto}
+.btn{padding:8px 16px;border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:var(--radius2);cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:500;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--bg3);border-color:var(--border2)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+.btn.primary:hover{background:#ea580c}
+.btn.green{background:var(--green);border-color:var(--green);color:#000;font-weight:600}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{padding:5px 10px;font-size:.75rem}
+
+/* STATS */
+.stats{display:flex;gap:12px;padding:20px 30px;flex-wrap:wrap;align-items:center}
+.stat{display:flex;align-items:baseline;gap:6px}
+.stat-num{font-size:1.3rem;font-weight:700;color:var(--text)}
+.stat-label{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:500}
+#categoryBar{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.category-tab{padding:6px 14px;border-radius:99px;background:transparent;border:1px solid var(--border);color:var(--text2);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;transition:.2s}
+.category-tab:hover{background:var(--bg3)}
+.category-tab.active{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;padding:10px 30px 40px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.3s;animation:fadeUp .4s ease both}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card-banner{height:100px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.card-banner img{width:100%;height:100%;object-fit:cover}
+.placeholder-icon{width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:var(--text2)}
+.card-body{padding:16px}
+.card-title{font-weight:700;font-size:1.05rem;margin-bottom:4px}
+.card-cat{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px}
+.card-links{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.card-link{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg2);border-radius:var(--radius2);text-decoration:none;color:var(--text);font-size:.8rem;transition:.2s;overflow:hidden}
+.card-link:hover{background:var(--bg3)}
+.link-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.link-icon.github{background:#1f2937;color:#e2e8f0}
+.link-icon.live{background:#065f46;color:#6ee7b7}
+.link-icon.netlify{background:#1e3a5f;color:#7dd3fc}
+.link-icon.other{background:#3b2f4a;color:#c4b5fd}
+.link-label{font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.link-url{color:var(--text3);font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'JetBrains Mono',monospace}
+
+/* Pipeline badge on card */
+.pipeline-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;cursor:pointer;transition:.2s}
+.pipeline-badge:hover{filter:brightness(1.2)}
+.pipeline-badge.prospeccao{background:rgba(59,130,246,.15);color:var(--blue)}
+.pipeline-badge.contato{background:rgba(139,92,246,.15);color:var(--purple)}
+.pipeline-badge.qualificacao{background:rgba(249,115,22,.15);color:var(--orange)}
+.pipeline-badge.demo{background:rgba(6,182,212,.15);color:var(--cyan)}
+.pipeline-badge.negociacao{background:rgba(234,179,8,.15);color:var(--yellow)}
+.pipeline-badge.fechado{background:rgba(34,197,94,.15);color:var(--green)}
+.pipeline-badge.perdido{background:rgba(239,68,68,.15);color:var(--red)}
+.pipeline-badge.posvenda{background:rgba(34,197,94,.25);color:var(--green)}
+
+.card-actions{display:flex;gap:8px}
+.card-actions button{flex:1;padding:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius2);cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:500;transition:.2s}
+.card-actions button:hover{background:var(--bg3);color:var(--text)}
+.card-actions button.delete:hover{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.3)}
+.card-actions button.crm-btn{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);color:var(--blue)}
+.card-actions button.crm-btn:hover{background:rgba(59,130,246,.18)}
+
+.empty-state{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--text3)}
+.empty-icon{font-size:3rem;margin-bottom:16px}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:.25s}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:28px;width:95%;max-width:560px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:.25s}
+.modal-overlay.active .modal{transform:translateY(0)}
+.modal h2{font-size:1.15rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.modal h2 .close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.3rem;padding:4px}
+.modal label{display:block;font-size:.78rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;margin-top:14px}
+.modal input,.modal select,.modal textarea{width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:.2s}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--blue)}
+.modal textarea{resize:vertical;min-height:60px}
+.modal .hint{font-size:.72rem;color:var(--text3);margin-top:4px}
+.link-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.link-row select{width:130px;flex-shrink:0}
+.link-row input{flex:1}
+.link-row .remove-link{background:none;border:none;color:var(--red);cursor:pointer;font-size:1.2rem;padding:4px 8px}
+.modal-footer{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+
+/* CRM DRAWER */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:250;opacity:0;pointer-events:none;transition:.25s}
+.drawer-overlay.active{opacity:1;pointer-events:all}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:95%;max-width:600px;background:var(--bg2);border-left:1px solid var(--border);z-index:251;transform:translateX(100%);transition:.35s cubic-bezier(.4,0,.2,1);overflow-y:auto;padding:0}
+.drawer-overlay.active .drawer{transform:translateX(0)}
+.drawer-header{padding:20px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:10}
+.drawer-header h2{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.drawer-header .close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.4rem;margin-left:auto}
+.drawer-body{padding:20px 24px}
+
+/* Pipeline Steps */
+.pipeline-steps{display:flex;flex-direction:column;gap:2px;margin-bottom:20px}
+.pipeline-step{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius2);cursor:pointer;transition:.2s;position:relative}
+.pipeline-step:hover{background:var(--bg3)}
+.pipeline-step.active{background:var(--bg3);border:1px solid var(--border2)}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;transition:.2s}
+.step-dot.empty{background:var(--bg);border:2px dashed var(--border2);color:var(--text3)}
+.step-dot.filled{border:none;color:#fff}
+.step-dot.filled.s1{background:var(--blue)}
+.step-dot.filled.s2{background:var(--purple)}
+.step-dot.filled.s3{background:var(--orange)}
+.step-dot.filled.s4{background:var(--cyan)}
+.step-dot.filled.s5{background:var(--yellow);color:#000}
+.step-dot.filled.s6{background:var(--green);color:#000}
+.step-dot.filled.s7{background:var(--green)}
+.step-dot.filled.lost{background:var(--red)}
+.step-info{flex:1}
+.step-name{font-weight:600;font-size:.85rem}
+.step-date{font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.step-connector{position:absolute;left:37px;top:40px;width:2px;height:calc(100% - 16px);background:var(--border)}
+.pipeline-step:last-child .step-connector{display:none}
+
+/* Step Form */
+.step-form{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:16px}
+.step-form h3{font-size:.9rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.step-form label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;margin-top:12px}
+.step-form label:first-of-type{margin-top:0}
+.step-form input,.step-form select,.step-form textarea{width:100%;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);font-family:inherit;font-size:.85rem;outline:none}
+.step-form textarea{min-height:50px;resize:vertical}
+.step-form-actions{display:flex;gap:8px;margin-top:16px}
+
+/* SYNC BAR */
+.sync-bar{padding:8px 30px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;font-size:.78rem;color:var(--text3)}
+.sync-bar .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:12px 20px;border-radius:var(--radius2);font-size:.85rem;font-weight:500;z-index:999;animation:slideIn .3s ease,fadeOut .3s ease 2.7s}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeOut{to{opacity:0;transform:translateY(-10px)}}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  header{padding:14px 16px}
+  .stats{padding:14px 16px}
+  .grid{padding:10px 16px 30px;grid-template-columns:1fr}
+  .drawer{max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<header>
+  <div class="logo"><div class="logo-icon">K</div><span class="keep">Keep</span><span class="hub">Hub</span></div>
+  <div class="search-box">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Buscar projeto por nome...">
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="exportData()" title="Exportar JSON">&#128229; Exportar</button>
+    <button class="btn" onclick="importData()" title="Importar JSON">&#128228; Importar</button>
+    <button class="btn primary" onclick="openModal()">+ Novo Projeto</button>
+  </div>
+  <input type="file" id="fileImport" accept=".json" style="display:none">
+</header>
+
+<div class="sync-bar">
+  <div class="dot"></div>
+  <span>Dados salvos localmente</span>
+  <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.7rem" id="syncStatus"></span>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num" id="totalCount">0</span><span class="stat-label">Projetos</span></div>
+  <div class="stat"><span class="stat-num" id="githubCount">0</span><span class="stat-label">Repositórios</span></div>
+  <div class="stat"><span class="stat-num" id="liveCount">0</span><span class="stat-label">Sites ao Vivo</span></div>
+  <div class="stat"><span class="stat-num" id="pipelineCount">0</span><span class="stat-label">Em Tratativa</span></div>
+  <div id="categoryBar"></div>
+</div>
+
+<div class="grid" id="projectsGrid"></div>
+
+<!-- Project Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2><span id="modalTitle">Novo Projeto</span><button class="close" onclick="closeModal()">&times;</button></h2>
+    <label>Nome do Projeto</label>
+    <input type="text" id="projName" placeholder="Ex: Borracharia Móvel 24H">
+    <label>Categoria</label>
+    <input type="text" id="projCategory" placeholder="App, Website, SaaS...">
+    <label>URL da Logo (opcional)</label>
+    <input type="text" id="projLogo" placeholder="https://...">
+    <div class="hint">Cole a URL de uma imagem para a logo do projeto</div>
+    <label>Links do Projeto</label>
+    <div id="linksEditor"></div>
+    <button class="btn sm" onclick="addLinkRow()" style="margin-top:6px">+ Adicionar Link</button>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" onclick="saveProject()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CRM Drawer -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer">
+    <div class="drawer-header">
+      <h2>&#128206; <span id="drawerTitle">Tratativas</span><button class="close" onclick="closeDrawer()">&times;</button></h2>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<script>
+/* ========== DATA ========== */
+let projects = [];
+let editingId = null;
+const STORAGE_KEY = 'keephub_projects';
+
+const PIPELINE_STAGES = [
+  { id:'prospeccao', name:'Prospecção', icon:'🔍', color:'blue', fields:[
+    {key:'dono',label:'Nome do Dono/Responsável',type:'text'},
+    {key:'whatsapp',label:'WhatsApp',type:'text'},
+    {key:'cidade',label:'Cidade/UF',type:'text'},
+    {key:'cnpj',label:'CNPJ',type:'text'},
+    {key:'servicos',label:'Serviços que oferece',type:'textarea'},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]},
+  { id:'contato', name:'1º Contato', icon:'📞', color:'purple', fields:[
+    {key:'data_contato',label:'Data do Contato',type:'date'},
+    {key:'canal',label:'Canal',type:'select',options:['WhatsApp','Ligação','E-mail','Presencial','Instagram','Outro']},
+    {key:'resposta',label:'Resposta',type:'select',options:['Respondeu com interesse','Respondeu sem interesse','Sem resposta','Pediu pra ligar depois','Bloqueou']},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]},
+  { id:'qualificacao', name:'Qualificação', icon:'🎯', color:'orange', fields:[
+    {key:'interesse',label:'Nível de Interesse',type:'select',options:['Alto','Médio','Baixo','Indefinido']},
+    {key:'capacidade_pgto',label:'Capacidade de Pagar R$ 120/mês?',type:'select',options:['Sim, tranquilo','Sim, mas apertado','Não sei','Provavelmente não']},
+    {key:'usa_app',label:'Já usa algum app/sistema?',type:'select',options:['Não usa nada','Usa WhatsApp só','Usa outro app','Usa planilha']},
+    {key:'dor_principal',label:'Qual a maior dor dele?',type:'textarea'},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]},
+  { id:'demo', name:'Apresentação/Demo', icon:'🖥️', color:'cyan', fields:[
+    {key:'data_demo',label:'Data da Demo',type:'date'},
+    {key:'oque_mostrou',label:'O que mostrou',type:'textarea'},
+    {key:'reacao',label:'Reação do Lead',type:'select',options:['Adorou','Gostou','Ficou em cima do muro','Não curtiu']},
+    {key:'objecoes',label:'Objeções levantadas',type:'textarea'},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]},
+  { id:'negociacao', name:'Negociação', icon:'🤝', color:'yellow', fields:[
+    {key:'proposta_enviada',label:'Proposta Enviada?',type:'select',options:['Sim','Não','Enviou por WhatsApp','Enviou por e-mail']},
+    {key:'valor_proposto',label:'Valor Proposto (R$)',type:'text'},
+    {key:'contraproposta',label:'Contraproposta do Lead',type:'text'},
+    {key:'desconto',label:'Desconto pedido?',type:'text'},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]},
+  { id:'fechado', name:'Fechamento', icon:'✅', color:'green', fields:[
+    {key:'status_final',label:'Status Final',type:'select',options:['GANHO ✅','PERDIDO ❌','EM PAUSA ⏸️']},
+    {key:'data_fechamento',label:'Data do Fechamento',type:'date'},
+    {key:'valor_fechado',label:'Valor Fechado (R$/mês)',type:'text'},
+    {key:'forma_pagamento',label:'Forma de Pagamento',type:'select',options:['Pix','Cartão','Boleto','Outro']},
+    {key:'motivo_perda',label:'Motivo da Perda (se perdido)',type:'textarea'},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]},
+  { id:'posvenda', name:'Pós-venda', icon:'🌟', color:'green', fields:[
+    {key:'onboarding',label:'Onboarding Feito?',type:'select',options:['Sim','Parcial','Não']},
+    {key:'primeiro_mes',label:'1º Mês OK?',type:'select',options:['Satisfeito','Com ressalvas','Insatisfeito']},
+    {key:'renovacao',label:'Vai Renovar?',type:'select',options:['Sim','Provável','Incerto','Não']},
+    {key:'obs',label:'Observações',type:'textarea'}
+  ]}
+];
+
+/* ========== INIT ========== */
+const DEFAULT_PROJECTS = [
+  { id: 1773686652562, name: 'Borracharia Movel 24H JF', category: '', logo: '', links: [
+    { type: 'live', url: 'https://ielgomesjf-web.github.io/suaempresaqui/#/provider' }
+  ], pipeline: {} },
+  { id: 1773675677704, name: 'ChegaLa', category: 'App', logo: 'https://raw.githubusercontent.com/fabiocostaMKT/fabiohub/main/logoCHEGALA.png', links: [
+    { type: 'live', url: 'https://h.app.chega.la/acessos' }
+  ], pipeline: {} },
+  { id: 1773675433359, name: 'GS CLASSICS', category: '', logo: 'https://raw.githubusercontent.com/fabiocostaMKT/keephub/main/logoGSCLASSICS.png', links: [
+    { type: 'live', url: 'https://gsclassicos.riscozero.app/' }
+  ], pipeline: {} },
+  { id: 1773675163023, name: 'GZR', category: 'App', logo: 'https://raw.githubusercontent.com/ielgomesjf-web/fabiohub/master/grz-logo.svg', links: [
+    { type: 'live', url: 'https://fabio-ia-app.netlify.app/' }
+  ], pipeline: {} },
+  { id: 1, name: 'Tiago Borracheiro', category: 'Website', logo: '', links: [
+    { type: 'github', url: 'https://github.com/ielgomesjf-web/tiago-borracheiro' },
+    { type: 'live', url: 'https://ielgomesjf-web.github.io/tiago-borracheiro/' }
+  ], pipeline: {} }
+];
+
+function init() {
+  // Try load from localStorage (keephub or old fabiohub)
+  const oldData = localStorage.getItem('fabiohub_projects');
+  const saved = localStorage.getItem(STORAGE_KEY) || oldData;
+  if (saved) {
+    try { projects = JSON.parse(saved); } catch(e) { projects = []; }
+  }
+  // Merge defaults: add any default project not already present (by ID)
+  const existingIds = new Set(projects.map(p => p.id));
+  DEFAULT_PROJECTS.forEach(dp => {
+    if (!existingIds.has(dp.id)) projects.push({...dp});
+  });
+  if (projects.length === 0) projects = DEFAULT_PROJECTS.map(p => ({...p}));
+  // Ensure pipeline obj exists
+  projects.forEach(p => { if (!p.pipeline) p.pipeline = {}; });
+  save();
+  render();
+  updateSyncStatus();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  updateSyncStatus();
+}
+
+function updateSyncStatus() {
+  const el = document.getElementById('syncStatus');
+  el.textContent = 'Último save: ' + new Date().toLocaleTimeString('pt-BR');
+}
+
+/* ========== RENDER ========== */
+function render(filter = '', category = 'all') {
+  const grid = document.getElementById('projectsGrid');
+  let filtered = projects;
+  if (category !== 'all') filtered = filtered.filter(p => (p.category||'').toLowerCase() === category);
+  if (filter) {
+    const q = filter.toLowerCase();
+    filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q) || p.links.some(l => l.url.toLowerCase().includes(q)));
+  }
+  document.getElementById('totalCount').textContent = projects.length;
+  document.getElementById('githubCount').textContent = projects.reduce((a,p) => a + p.links.filter(l => l.type==='github').length, 0);
+  document.getElementById('liveCount').textContent = projects.reduce((a,p) => a + p.links.filter(l => l.type==='live'||l.type==='netlify').length, 0);
+  document.getElementById('pipelineCount').textContent = projects.filter(p => Object.keys(p.pipeline||{}).length > 0 && !isClosed(p)).length;
+  renderCategories();
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128194;</div><h3>'+(filter?'Nenhum resultado':'Nenhum projeto ainda')+'</h3><p>'+(filter?'Tente outros termos':'Clique em "+ Novo Projeto" para começar')+'</p></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map((p,i) => {
+    const banner = p.logo ? '<img src="'+esc(p.logo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="placeholder-icon" style="display:none">'+getInitials(p.name)+'</div>' : '<div class="placeholder-icon">'+getInitials(p.name)+'</div>';
+    const links = p.links.map(l => '<a href="'+esc(l.url)+'" target="_blank" rel="noopener" class="card-link"><div class="link-icon '+l.type+'">'+getLinkIcon(l.type)+'</div><span class="link-label">'+getLinkLabel(l.type)+'</span><span class="link-url">'+esc(l.url)+'</span></a>').join('');
+    const pBadge = getPipelineBadge(p);
+    return '<div class="card" style="animation-delay:'+(i*.05)+'s"><div class="card-banner" '+(p.logo?'':'style="'+getBannerGradient(p.name)+'"')+'>'+banner+'</div><div class="card-body"><div class="card-title">'+esc(p.name)+'</div>'+(p.category?'<div class="card-cat">'+esc(p.category)+'</div>':'')+pBadge+'<div class="card-links">'+links+'</div><div class="card-actions"><button onclick="editProject('+p.id+')">Editar</button><button class="crm-btn" onclick="openDrawer('+p.id+')">&#128206; Tratativas</button><button class="delete" onclick="deleteProject('+p.id+')">Excluir</button></div></div></div>';
+  }).join('');
+}
+
+function isClosed(p) {
+  const f = p.pipeline?.fechado;
+  return f && (f.status_final === 'GANHO ✅' || f.status_final === 'PERDIDO ❌');
+}
+
+function getPipelineBadge(p) {
+  const pipe = p.pipeline || {};
+  const keys = Object.keys(pipe);
+  if (!keys.length) return '<div class="pipeline-badge prospeccao" onclick="openDrawer('+p.id+')">&#9679; Sem tratativa</div>';
+  // Find last filled stage
+  let lastStage = PIPELINE_STAGES[0];
+  for (const s of PIPELINE_STAGES) {
+    if (pipe[s.id] && Object.values(pipe[s.id]).some(v => v && v.length)) lastStage = s;
+  }
+  const cssClass = lastStage.id === 'fechado' && pipe.fechado?.status_final === 'PERDIDO ❌' ? 'perdido' : lastStage.id;
+  return '<div class="pipeline-badge '+cssClass+'" onclick="openDrawer('+p.id+')">'+lastStage.icon+' '+lastStage.name+'</div>';
+}
+
+function renderCategories() {
+  const cats = [...new Set(projects.map(p=>p.category).filter(Boolean))];
+  const bar = document.getElementById('categoryBar');
+  const active = bar.querySelector('.active')?.dataset.cat || 'all';
+  bar.innerHTML = '<button class="category-tab '+(active==='all'?'active':'')+'" data-cat="all">Todos</button>' + cats.map(c => '<button class="category-tab '+(active===c.toLowerCase()?'active':'')+'" data-cat="'+esc(c.toLowerCase())+'">'+esc(c)+'</button>').join('');
+  bar.querySelectorAll('.category-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bar.querySelectorAll('.category-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(document.getElementById('searchInput').value, btn.dataset.cat);
+    });
+  });
+}
+
+/* ========== CRM DRAWER ========== */
+let drawerProjectId = null;
+let activeStepId = null;
+
+function openDrawer(id) {
+  drawerProjectId = id;
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('drawerTitle').textContent = p.name + ' — Tratativas';
+  activeStepId = null;
+  renderDrawer();
+  document.getElementById('drawerOverlay').classList.add('active');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('active');
+  drawerProjectId = null;
+  activeStepId = null;
+}
+
+function renderDrawer() {
+  const p = projects.find(x => x.id === drawerProjectId);
+  if (!p) return;
+  const body = document.getElementById('drawerBody');
+  const pipe = p.pipeline || {};
+
+  let html = '<div class="pipeline-steps">';
+  PIPELINE_STAGES.forEach((s, i) => {
+    const data = pipe[s.id] || {};
+    const hasFill = Object.values(data).some(v => v && v.length);
+    const isActive = activeStepId === s.id;
+    const dotClass = hasFill ? 'filled s'+(i+1) : 'empty';
+    const dateStr = data.data_contato || data.data_demo || data.data_fechamento || '';
+    html += '<div class="pipeline-step'+(isActive?' active':'')+'" onclick="toggleStep(\''+s.id+'\')">';
+    html += '<div class="step-dot '+dotClass+'">'+s.icon+'</div>';
+    html += '<div class="step-info"><div class="step-name">'+s.name+'</div>'+(dateStr?'<div class="step-date">'+dateStr+'</div>':'')+'</div>';
+    if (i < PIPELINE_STAGES.length-1) html += '<div class="step-connector"></div>';
+    html += '</div>';
+  });
+  html += '</div>';
+
+  // Active step form
+  if (activeStepId) {
+    const stage = PIPELINE_STAGES.find(s => s.id === activeStepId);
+    const data = pipe[activeStepId] || {};
+    html += '<div class="step-form"><h3>'+stage.icon+' '+stage.name+'</h3>';
+    stage.fields.forEach(f => {
+      const val = data[f.key] || '';
+      html += '<label>'+f.label+'</label>';
+      if (f.type === 'select') {
+        html += '<select data-field="'+f.key+'">' + '<option value="">-- Selecione --</option>' + f.options.map(o => '<option value="'+esc(o)+'"'+(val===o?' selected':'')+'>'+esc(o)+'</option>').join('') + '</select>';
+      } else if (f.type === 'textarea') {
+        html += '<textarea data-field="'+f.key+'" rows="2">'+esc(val)+'</textarea>';
+      } else {
+        html += '<input type="'+f.type+'" data-field="'+f.key+'" value="'+esc(val)+'">';
+      }
+    });
+    html += '<div class="step-form-actions"><button class="btn green" onclick="saveStep()">&#128190; Salvar Etapa</button><button class="btn" onclick="clearStep()">Limpar</button></div></div>';
+  }
+  body.innerHTML = html;
+}
+
+function toggleStep(id) {
+  activeStepId = activeStepId === id ? null : id;
+  renderDrawer();
+}
+
+function saveStep() {
+  const p = projects.find(x => x.id === drawerProjectId);
+  if (!p || !activeStepId) return;
+  if (!p.pipeline) p.pipeline = {};
+  if (!p.pipeline[activeStepId]) p.pipeline[activeStepId] = {};
+  document.querySelectorAll('.step-form [data-field]').forEach(el => {
+    p.pipeline[activeStepId][el.dataset.field] = el.value;
+  });
+  save();
+  renderDrawer();
+  render(document.getElementById('searchInput').value, getCurrentCategory());
+  toast('Etapa "'+PIPELINE_STAGES.find(s=>s.id===activeStepId).name+'" salva!');
+}
+
+function clearStep() {
+  if (!confirm('Limpar dados desta etapa?')) return;
+  const p = projects.find(x => x.id === drawerProjectId);
+  if (!p || !activeStepId) return;
+  if (p.pipeline) delete p.pipeline[activeStepId];
+  save();
+  renderDrawer();
+  render(document.getElementById('searchInput').value, getCurrentCategory());
+  toast('Etapa limpa');
+}
+
+/* ========== HELPERS ========== */
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function getInitials(n) { return n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function getBannerGradient(name) {
+  const c=[['#1a1a2e','#16213e','#0f3460'],['#1a0a2e','#2d1b4e','#4a1942'],['#0a1a2e','#0d2137','#1a3a5c'],['#1a2e0a','#213716','#0f4a1a'],['#2e1a0a','#3e2516','#603a0f']];
+  const i=name.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)%c.length;
+  return 'background:linear-gradient(135deg,'+c[i][0]+' 0%,'+c[i][1]+' 50%,'+c[i][2]+' 100%)';
+}
+function getLinkIcon(t) {
+  const m={github:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>',live:'<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',netlify:'<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M16.934 8.519a1.044 1.044 0 0 1 .303.23l2.349-1.045-.001-.083a1.07 1.07 0 0 0-.322-.738l-5.014-4.885a1.06 1.06 0 0 0-.658-.327l-1.19 3.326zm-4.908 5.7a1.07 1.07 0 0 0 .37-.088l7.534-3.35-2.479-2.404-6.166 2.746a1.07 1.07 0 0 0 .741 3.097z"/></svg>',other:'<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'};
+  return m[t]||m.other;
+}
+function getLinkLabel(t) { return {github:'GitHub',live:'Site Ao Vivo',netlify:'Netlify',other:'Link'}[t]||'Link'; }
+
+/* ========== PROJECT CRUD ========== */
+function openModal(project=null) {
+  editingId = project ? project.id : null;
+  document.getElementById('modalTitle').textContent = project ? 'Editar Projeto' : 'Novo Projeto';
+  document.getElementById('projName').value = project ? project.name : '';
+  document.getElementById('projCategory').value = project ? (project.category||'') : '';
+  document.getElementById('projLogo').value = project ? (project.logo||'') : '';
+  const ed = document.getElementById('linksEditor'); ed.innerHTML = '';
+  if (project && project.links.length) project.links.forEach(l => addLinkRow(l.type,l.url));
+  else { addLinkRow('github',''); addLinkRow('live',''); }
+  document.getElementById('modalOverlay').classList.add('active');
+  setTimeout(() => document.getElementById('projName').focus(), 100);
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); editingId=null; }
+function addLinkRow(type='github',url='') {
+  const ed=document.getElementById('linksEditor'), row=document.createElement('div'); row.className='link-row';
+  row.innerHTML='<select><option value="github"'+(type==='github'?' selected':'')+'>GitHub</option><option value="live"'+(type==='live'?' selected':'')+'>Site ao Vivo</option><option value="netlify"'+(type==='netlify'?' selected':'')+'>Netlify</option><option value="other"'+(type==='other'?' selected':'')+'>Outro</option></select><input type="text" placeholder="https://..." value="'+esc(url)+'"><button class="remove-link" onclick="this.parentElement.remove()">&times;</button>';
+  ed.appendChild(row);
+}
+function saveProject() {
+  const name=document.getElementById('projName').value.trim(); if(!name){document.getElementById('projName').focus();return;}
+  const category=document.getElementById('projCategory').value.trim(), logo=document.getElementById('projLogo').value.trim(), links=[];
+  document.querySelectorAll('#linksEditor .link-row').forEach(r=>{const t=r.querySelector('select').value,u=r.querySelector('input').value.trim();if(u)links.push({type:t,url:u});});
+  if(editingId){const i=projects.findIndex(p=>p.id===editingId);if(i>=0)projects[i]={...projects[i],name,category,logo,links};}
+  else projects.unshift({id:Date.now(),name,category,logo,links,pipeline:{}});
+  save(); closeModal(); render(document.getElementById('searchInput').value,getCurrentCategory());
+  toast(editingId?'Projeto atualizado!':'Projeto adicionado!');
+}
+function editProject(id){const p=projects.find(x=>x.id===id);if(p)openModal(p);}
+function deleteProject(id){if(!confirm('Excluir este projeto e todas as tratativas?'))return;projects=projects.filter(p=>p.id!==id);save();render(document.getElementById('searchInput').value,getCurrentCategory());toast('Projeto excluído');}
+function getCurrentCategory(){return document.querySelector('.category-tab.active')?.dataset.cat||'all';}
+
+/* ========== EXPORT/IMPORT ========== */
+function exportData(){
+  const blob=new Blob([JSON.stringify(projects,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='keephub_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(url); toast('Backup exportado!');
+}
+function importData(){
+  const input=document.getElementById('fileImport');
+  input.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(Array.isArray(d)){d.forEach(p=>{if(!p.pipeline)p.pipeline={};});projects=d;save();render();toast(d.length+' projetos importados!');}}catch(err){toast('Erro ao importar');}};r.readAsText(f);input.value='';};
+  input.click();
+}
+
+/* ========== TOAST ========== */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+/* ========== EVENTS ========== */
+document.getElementById('searchInput').addEventListener('input',e=>render(e.target.value,getCurrentCategory()));
+document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeDrawer();}
+  if(e.key==='/'&&!document.querySelector('.modal-overlay.active')&&!document.querySelector('.drawer-overlay.active')){e.preventDefault();document.getElementById('searchInput').focus();}
+});
+
+init();
+</script>
+</body>
+</html>
